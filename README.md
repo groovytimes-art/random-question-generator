@@ -2,21 +2,37 @@
 
 A small static site (HTML/CSS/JS) that displays a random question from a JSON question bank.
 
-How to view
-- Open index.html in a browser (or enable GitHub Pages on the repository).
-- Click "New Question" or press Space / N to get another question.
-- Click "Add Local Question" to add a question for the current page session (not persisted to the repo).
+## How to view
 
-Editing questions
-- To change the default questions, edit `questions.json` in the repository and commit.
-- Added questions via the UI are stored only in-memory for the current page session.
+The page loads its questions from `questions.json`, which browsers only allow when the
+site is served over the web. Opening `index.html` directly from your computer shows
+5 sample questions and a note saying so.
 
-Files
-- index.html — main UI (already added)
-- styles.css — page styles
-- script.js — app logic (loads questions.json, picks random)
-- questions.json — sample question bank
-- README.md — this file
+- **GitHub Pages:** enable Pages for this repository and open the URL it gives you.
+- **Locally:** from this folder, run `python3 -m http.server` and open http://localhost:8000.
 
-License
-- CC0 / public domain (or choose whatever you prefer for the repo)
+## Using it
+
+- Click **Click for Question**, or press **Space** or **N**, to get another question.
+- Every question is shown once, in random order, before any question repeats.
+
+## Editing questions
+
+Edit `questions.json` and commit. Each entry looks like:
+
+```json
+{ "question": "Would you rather time travel to the past or future?" }
+```
+
+## Files
+
+- `index.html`: the page
+- `styles.css`: page styles
+- `script.js`: loads `questions.json` and picks questions
+- `questions.json`: the question bank
+- `duck.webp`: the duck animation (`duck.gif` is the fallback for older browsers)
+- `README.md`: this file
+
+## License
+
+CC0 / public domain (or choose whatever you prefer for the repo)
