@@ -48,6 +48,12 @@ h1 {
   cursor: pointer;
 }
 
+.notice {
+  margin: 0 auto 10px;
+  font-size: 14px;
+  color: #dfe8f2;
+}
+
 #duck {
   display: block;
   width: 400px;

@@ -13,13 +13,18 @@
 
     <h1>Random Question Generator</h1>
 
-    <p id="question" class="question">Loading questions...</p>
+    <p id="question" class="question" aria-live="polite">Loading questions...</p>
 
     <div class="controls">
       <button id="new-btn">Click for Question</button>
     </div>
 
-    <img src="duck.gif" alt="Duck" id="duck">
+    <p id="notice" class="notice" hidden></p>
+
+    <picture>
+      <source srcset="duck.webp" type="image/webp">
+      <img src="duck.gif" alt="Duck" id="duck" width="480" height="480">
+    </picture>
 
   </main>
 
