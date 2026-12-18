@@ -2,14 +2,17 @@
 
 A small static site (HTML/CSS/JS) that displays a random question from a JSON question bank.
 
+**Live site:** https://groovytimes-art.github.io/random-question-generator/
+
 ## How to view
 
 The page loads its questions from `questions.json`, which browsers only allow when the
 site is served over the web. Opening `index.html` directly from your computer shows
 5 sample questions and a note saying so.
 
-- **GitHub Pages:** enable Pages for this repository and open the URL it gives you.
-- **Locally:** from this folder, run `python3 -m http.server` and open http://localhost:8000.
+- **Online:** open the live site above.
+- **Locally, with VS Code:** install the Live Server extension, right-click `index.html`, and choose **Open with Live Server**.
+- **Locally, with Python:** from this folder, run `python3 -m http.server` and open http://localhost:8000.
 
 ## Using it
 
@@ -26,13 +29,11 @@ Edit `questions.json` and commit. Each entry looks like:
 
 ## Files
 
-- `index.html`: the page
-- `styles.css`: page styles
-- `script.js`: loads `questions.json` and picks questions
+- `index.html`: the whole page, including its styles and the script that loads `questions.json` and picks questions
 - `questions.json`: the question bank
 - `duck.webp`: the duck animation (`duck.gif` is the fallback for older browsers)
 - `README.md`: this file
 
 ## License
 
-CC0 / public domain (or choose whatever you prefer for the repo)
+CC0 / public domain
