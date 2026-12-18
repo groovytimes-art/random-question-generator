@@ -1,19 +1,68 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Random Question Generator</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦆</text></svg>">
-  <link rel="stylesheet" href="styles.css">
-</head>
+  <meta name="description" content="Click for a random &quot;would you rather&quot; question, from a set of 50.">
 
+  <!-- Preview card when the link is shared (LinkedIn, iMessage, Slack...) -->
+  <meta property="og:title" content="Random Question Generator">
+  <meta property="og:description" content="Click for a random &quot;would you rather&quot; question, from a set of 50.">
+  <meta property="og:image" content="https://groovytimes-art.github.io/random-question-generator/duck.gif">
+  <meta property="og:url" content="https://groovytimes-art.github.io/random-question-generator/">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Browser tab icon -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🦆%3C/text%3E%3C/svg%3E">
+
+  <style>
+    /* ---------- Colors and basics ---------- */
+    :root {
+      --blue: #336699;       /* page background */
+      --white: #ffffff;      /* main text */
+      --pale: #dfe8f2;       /* secondary text */
+      --yellow: #F6D365;     /* heading and link */
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--white);
+      background: var(--blue);
+      text-align: center;
+    }
+    .container { max-width: 700px; margin: 0 auto; }
+    h1 { font-size: 42px; color: var(--yellow); margin: 20px 0 30px; }
+
+    /* ---------- Question and button ---------- */
+    .question { max-width: 650px; margin: 0 auto 25px; font-size: 20px; line-height: 1.4; }
+    .controls { margin: 20px auto; }
+    #new-btn { font-family: inherit; font-size: 16px; padding: 4px 10px; cursor: pointer; }
+    .notice { margin: 0 auto 10px; font-size: 14px; color: var(--pale); }
+
+    /* ---------- Duck ---------- */
+    #duck { display: block; width: 400px; max-width: 100%; height: auto; margin: 25px auto 0; }
+
+    /* ---------- Footer ---------- */
+    .site-footer { margin: 120px auto 10px; font-size: 14px; color: var(--pale); }   /* first number = space below the duck */
+    .site-footer a { color: var(--yellow); }
+    .site-footer a:hover, .site-footer a:focus { color: var(--white); }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      h1 { font-size: 32px; }
+      .question { font-size: 18px; }
+    }
+  </style>
+</head>
 <body>
 
   <main class="container">
 
     <h1>Random Question Generator</h1>
 
+    <!-- ===== Question and button ===== -->
     <p id="question" class="question" aria-live="polite">Loading questions...</p>
 
     <div class="controls">
@@ -22,18 +71,139 @@
 
     <p id="notice" class="notice" hidden></p>
 
+    <!-- ===== Duck ===== -->
     <picture>
       <source srcset="duck.webp" type="image/webp">
       <img src="duck.gif" alt="Duck" id="duck" width="480" height="480">
     </picture>
 
   </main>
-  
+
   <footer class="site-footer">
     <p>Made by Ryan Casey, P.E. (CA) <a href="https://groovytimes-art.github.io/">→ More Projects</a></p>
   </footer>
-  
-  <script src="script.js"></script>
 
+  <script>
+    /* ---------- Setup ---------- */
+    let questions = [];
+    let queue = [];
+    let lastQuestion = null;
+
+    const questionElement = document.getElementById("question");
+    const newButton = document.getElementById("new-btn");
+    const noticeElement = document.getElementById("notice");
+
+    // Shown only if questions.json can't be loaded.
+    const FALLBACK_QUESTIONS = [
+      "What is a small change you could make today to improve your routine?",
+      "If you could learn one new skill instantly, what would it be?",
+      "Describe a memorable meal you had. What made it special?",
+      "What is one question you wish people asked you more often?",
+      "If you could travel anywhere next month, where would you go and why?"
+    ];
+
+    /* ---------- Picking questions ---------- */
+    // Fisher-Yates shuffle, so every question is shown once before any repeats.
+    function shuffle(list) {
+      const copy = list.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
+      }
+      return copy;
+    }
+
+    function refillQueue() {
+      queue = shuffle(questions);
+      // Don't start a new round with the question that ended the last one.
+      if (queue.length > 1 && queue[queue.length - 1] === lastQuestion) {
+        const end = queue.length - 1;
+        const temp = queue[end];
+        queue[end] = queue[0];
+        queue[0] = temp;
+      }
+    }
+
+    function pickRandom() {
+      if (!questions.length) {
+        questionElement.textContent = "No questions available.";
+        return;
+      }
+
+      if (!queue.length) {
+        refillQueue();
+      }
+
+      lastQuestion = queue.pop();
+      questionElement.textContent = lastQuestion;
+    }
+
+    /* ---------- Keyboard: Space or N for a new question ---------- */
+    function enableKeyboard() {
+      window.addEventListener("keydown", function (event) {
+        // Leave shortcuts like Ctrl+N / Cmd+N to the browser.
+        if (event.ctrlKey || event.metaKey || event.altKey) {
+          return;
+        }
+
+        // A focused button already handles Space itself; avoid a double pick.
+        if (event.code === "Space" && event.target === newButton) {
+          return;
+        }
+
+        if (event.code === "Space" || event.key.toLowerCase() === "n") {
+          event.preventDefault();
+          pickRandom();
+        }
+      });
+    }
+
+    /* ---------- Loading questions.json ---------- */
+    function showNotice(message) {
+      noticeElement.textContent = message;
+      noticeElement.hidden = false;
+    }
+
+    async function loadQuestions() {
+      try {
+        const response = await fetch("questions.json", {
+          cache: "no-cache"
+        });
+
+        if (!response.ok) {
+          throw new Error("Could not load questions.json");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error("No questions found");
+        }
+
+        questions = data.map(function (item) {
+          return String(item.question);
+        });
+
+      } catch (error) {
+        questions = FALLBACK_QUESTIONS.slice();
+
+        const openedAsFile = window.location.protocol === "file:";
+        showNotice(
+          openedAsFile
+            ? "Showing sample questions: browsers can't load questions.json from a file on your computer. View the site through a web server or GitHub Pages to see the full list."
+            : "Showing sample questions: questions.json could not be loaded."
+        );
+      }
+
+      pickRandom();
+    }
+
+    /* ---------- Start ---------- */
+    newButton.addEventListener("click", pickRandom);
+    enableKeyboard();
+    loadQuestions();
+  </script>
 </body>
 </html>
