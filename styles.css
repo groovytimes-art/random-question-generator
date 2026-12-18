@@ -60,7 +60,20 @@ h1 {
   height: auto;
   margin: 25px auto 0;
 }
+.site-footer {
+  margin: 30px auto 10px;
+  font-size: 14px;
+  color: #dfe8f2;
+}
 
+.site-footer a {
+  color: #F6D365;
+}
+
+.site-footer a:hover,
+.site-footer a:focus {
+  color: #ffffff;
+}
 @media (max-width: 600px) {
   body {
     padding: 10px;
