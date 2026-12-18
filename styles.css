@@ -74,6 +74,18 @@ h1 {
 .site-footer a:focus {
   color: #ffffff;
 }
+body {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-footer {
+  margin-top: auto;
+  padding-top: 30px;
+}
+
 @media (max-width: 600px) {
   body {
     padding: 10px;
